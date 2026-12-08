@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "GameRecord": {
+      "title": "GameRecord",
+      "description": "Verified game catalog record with unique gameId, external provider ID, official artwork URLs/uploads, screenshots, metadata, and verification status.",
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "description": "Canonical unique database identifier (e.g., SBG-00001)"
+        },
+        "externalProvider": {
+          "type": "string",
+          "enum": ["Steam", "IGDB", "RAWG", "Official", "None"],
+          "description": "External metadata provider for unique ID verification"
+        },
+        "externalGameId": {
+          "type": ["string", "null"],
+          "description": "Verified external provider ID (never invented)"
+        },
+        "gameTitle": {
+          "type": "string",
+          "description": "Exact verified game title"
+        },
+        "gameEdition": {
+          "type": "string",
+          "description": "Exact verified game edition (e.g. Standard Edition, Remastered)"
+        },
+        "releaseYear": {
+          "type": "integer",
+          "description": "Release year"
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Release date string"
+        },
+        "gameCover": {
+          "type": "string",
+          "description": "Verified official game cover URL or compressed admin upload"
+        },
+        "gameLogo": {
+          "type": "string",
+          "description": "Verified official game logo URL or compressed admin upload"
+        },
+        "gameIcon": {
+          "type": "string",
+          "description": "Verified official game icon URL or compressed admin upload"
+        },
+        "screenshots": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Verified in-game screenshots belonging strictly to this gameId"
+        },
+        "developer": {
+          "type": "string",
+          "description": "Official game developer"
+        },
+        "publisher": {
+          "type": "string",
+          "description": "Official game publisher"
+        },
+        "category": {
+          "type": "string",
+          "description": "Primary game category"
+        },
+        "subcategory": {
+          "type": "string",
+          "description": "Subgenre label"
+        },
+        "platform": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Supported platforms"
+        },
+        "description": {
+          "type": "string",
+          "description": "Official game description"
+        },
+        "imageVerificationStatus": {
+          "type": "string",
+          "enum": ["Verified", "Pending verification", "Rejected", "Missing picture"],
+          "description": "Admin verification state for game imagery"
+        },
+        "trailerUrl": {
+          "type": "string",
+          "description": "Official trailer URL if available"
+        },
+        "officialUrl": {
+          "type": "string",
+          "description": "Official publisher website URL"
+        },
+        "price": {
+          "type": "string",
+          "description": "Display pricing string"
+        },
+        "priceType": {
+          "type": "string",
+          "enum": ["Free", "Paid", "Free to Play"],
+          "description": "Pricing category"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Aggregate rating out of 5"
+        },
+        "ageRating": {
+          "type": "string",
+          "description": "Age rating label"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether game is featured in homepage spotlight"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID or email of admin who updated the record"
+        }
+      },
+      "required": [
+        "gameId",
+        "externalProvider",
+        "gameTitle",
+        "gameEdition",
+        "releaseYear",
+        "gameCover",
+        "gameLogo",
+        "gameIcon",
+        "screenshots",
+        "developer",
+        "publisher",
+        "releaseDate",
+        "category",
+        "platform",
+        "description",
+        "imageVerificationStatus",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile storing saved bookmarks and display info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "bookmarks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "bookmarks", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/GameRecord" },
+      "description": "Publicly readable verified game records managed exclusively by verified admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and bookmarks isolated strictly to the owning user and verified admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Administrator role allowlist controlled strictly by verified admins."
+    }
+  }
+}

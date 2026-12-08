@@ -1,0 +1,6 @@
+{
+  "name": "GameHub",
+  "description": "Discover 11,000+ verified PC, console, and mobile games with high-resolution artwork, official store links, 3D interactive design, and zero piracy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
